@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: #18372e;
+  background: #eff4f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.page-shell { width: min(1120px, calc(100% - 80px)); margin: 0 auto; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 0; border-bottom: 1px solid #d4dfd7; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 17px; font-weight: 700; }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #244d3f; color: white; font-size: 25px; font-weight: 400; }
+.local-badge { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4f6b5e; white-space: nowrap; }
+.local-badge > span { width: 7px; height: 7px; border-radius: 50%; background: #5b8a67; }
+.intro { padding: 54px 0 40px; }
+.eyebrow { margin: 0 0 18px; font-size: 10px; font-weight: 700; letter-spacing: 2.1px; color: #526f60; }
+h1 { margin: 0; font-size: clamp(34px, 4vw, 54px); line-height: 1.3; letter-spacing: -1.6px; font-weight: 650; }
+.intro-copy { margin: 22px 0; font-size: 15px; line-height: 1.85; color: #5d7066; }
+.tech-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.tech-list span { border: 1px solid #cddbd0; border-radius: 5px; padding: 5px 9px; color: #54695c; font-size: 10px; letter-spacing: .3px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.card { min-width: 0; padding: 26px; background: #fffefa; border: 1px solid #e0e6dc; border-radius: 15px; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-icon { display: grid; place-items: center; width: 37px; height: 37px; flex: 0 0 auto; border-radius: 11px; font-size: 25px; line-height: 1; background: #e8eee2; color: #486041; }
+.card:nth-child(2) .card-icon { background: #f4ead7; color: #8c7141; }
+.card:nth-child(3) .card-icon { background: #e5edee; color: #4f7178; }
+.card-number { color: #5d7066; font-size: 9px; letter-spacing: 1px; }
+.card h2 { margin: 23px 0 11px; font-size: 20px; font-weight: 650; }
+.card p { margin: 0; color: #69766d; font-size: 13px; line-height: 1.9; }
+.card-caption { display: block; margin-top: 24px; padding-top: 15px; border-top: 1px solid #e8ebe3; font-size: 11px; color: #5d7066; }
+.counter-panel { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-top: 24px; padding: 30px 34px; border-radius: 15px; color: #fafbf1; background: #254d3e; }
+.counter-panel .eyebrow { margin-bottom: 10px; color: #b7c9ae; font-size: 9px; }
+.counter-copy h2 { margin: 0; font-size: 22px; font-weight: 600; }
+.counter-copy > p:last-child { margin: 9px 0 0; font-size: 12px; line-height: 1.7; color: #d2dfce; }
+.counter-controls { display: flex; align-items: center; gap: 32px; min-width: 0; }
+.counter-display { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#count { font-size: 48px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.counter-display > span { color: #c1d0bc; font-size: 10px; }
+button { display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 48px; padding: 13px 22px; border: 0; border-radius: 8px; background: #d9e9ac; color: #24432e; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; white-space: nowrap; transition: background-color 120ms ease, transform 120ms ease; }
+button:hover { background: #e8f3c8; }
+button:active { transform: translateY(1px); }
+button:focus-visible, a:focus-visible { outline: 3px solid #ae8b3e; outline-offset: 5px; }
+button > span { font-size: 20px; }
+footer { display: flex; justify-content: space-between; gap: 16px; padding: 25px 0 28px; font-size: 10px; color: #5d7066; }
+footer > span:last-child { letter-spacing: 1.4px; font-size: 8px; }
+@media (max-width: 760px) {
+  .page-shell { width: calc(100% - 40px); }
+  .site-header { padding: 22px 0; }
+  .intro { padding: 38px 0 30px; }
+  h1 { font-size: 36px; letter-spacing: -1px; }
+  .intro-copy { font-size: 14px; margin: 18px 0; }
+  .desktop-break { display: none; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .card { padding: 24px; }
+  .card h2 { margin-top: 18px; }
+  .card-caption { margin-top: 18px; }
+  .counter-panel { align-items: stretch; flex-direction: column; gap: 25px; padding: 26px; margin-top: 20px; }
+  .counter-controls { justify-content: space-between; gap: 20px; }
+  #count { font-size: 43px; }
+  footer { flex-direction: column; gap: 9px; padding-top: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eff4f0" />
+    <meta name="description" content="原生 HTML、CSS、JavaScript 本机网页开发验收页面。" />
+    <title>小小实验室 · 本机网页验收</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="小小实验室首页"><span class="brand-mark" aria-hidden="true">＋</span> 小小实验室</a>
+        <span class="local-badge"><span aria-hidden="true"></span> 本机运行</span>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">LOCAL WEB LAB / 001</p>
+          <h1 id="page-title">从一个小页面，<br />开始验证大想法。</h1>
+          <p class="intro-copy">原生构建，轻装运行。在这里，检查布局、试试交互，<br class="desktop-break" />让每一次点击都有回应。</p>
+          <div class="tech-list" role="group" aria-label="使用的技术"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Node.js</span></div>
+        </section>
+
+        <section class="cards" aria-label="三项页面能力">
+          <article class="card">
+            <div class="card-top"><span class="card-icon" aria-hidden="true">↔</span><span class="card-number">01 / LAYOUT</span></div>
+            <h2>大小屏，都自在</h2>
+            <p>桌面三列，手机单列。随窗口宽度自然排列，让内容始终清晰可读。</p>
+            <span class="card-caption">响应式布局</span>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="card-icon" aria-hidden="true">＋</span><span class="card-number">02 / INTERACTION</span></div>
+            <h2>点一下，有回应</h2>
+            <p>用下面的按钮试试。每点击一次，计数加一，让交互结果看得见。</p>
+            <span class="card-caption">即时交互</span>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="card-icon" aria-hidden="true">⌘</span><span class="card-number">03 / LOCAL</span></div>
+            <h2>轻量，也完整</h2>
+            <p>使用浏览器原生技术和 Node.js 内置模块，所有页面资源均由本机提供。</p>
+            <span class="card-caption">零外部依赖</span>
+          </article>
+        </section>
+
+        <section class="counter-panel" aria-labelledby="counter-title">
+          <div class="counter-copy"><p class="eyebrow">GIVE IT A CLICK</p><h2 id="counter-title">让数字动起来</h2><p>每次点击 +1，刷新页面从零开始。</p></div>
+          <div class="counter-controls">
+            <div class="counter-display"><output id="count" aria-live="polite" aria-atomic="true" aria-label="当前点击次数">0</output><span>次点击</span></div>
+            <button id="increment" type="button">点击加一 <span aria-hidden="true">↗</span></button>
+          </div>
+        </section>
+      </main>
+
+      <footer><span>简单一点，也可以很好。</span><span>MADE TO WORK, LOCALLY.</span></footer>
+    </div>
+  </body>
+</html>

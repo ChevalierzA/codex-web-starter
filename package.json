@@ -1,0 +1,21 @@
+{
+  "name": "local-web-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test:e2e": "playwright test",
+    "check:syntax": "node --check server.cjs && node --check dist/app.js && node --check playwright.config.cjs && node --check tests/home.spec.cjs && node --check eslint.config.cjs && node --check scripts/validation-lock.cjs && node --check scripts/audit-web.cjs",
+    "lint": "eslint . --max-warnings=0",
+    "check": "npm run check:syntax && npm run lint && npm run test:e2e",
+    "audit:web": "node scripts/audit-web.cjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "^1.64.1",
+    "eslint": "10.12.0",
+    "globals": "17.13.0",
+    "lighthouse": "13.5.0"
+  }
+}

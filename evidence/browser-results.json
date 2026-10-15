@@ -1,0 +1,58 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "browser": "Codex In-app Browser",
+  "desktop": {
+    "buttonVisibleAtCenter": true,
+    "clientWidth": 1440,
+    "count": "2",
+    "scrollWidth": 1440,
+    "viewport": {
+      "height": 1000,
+      "width": 1440
+    }
+  },
+  "mobile": {
+    "cards": [
+      {
+        "height": 241.375,
+        "width": 335,
+        "x": 20,
+        "y": 382.375
+      },
+      {
+        "height": 241.375,
+        "width": 335,
+        "x": 20,
+        "y": 637.75
+      },
+      {
+        "height": 241.375,
+        "width": 335,
+        "x": 20,
+        "y": 893.125
+      }
+    ],
+    "clientWidth": 375,
+    "countBefore": "2",
+    "overflowElements": [],
+    "pageHeight": 1462,
+    "scrollWidth": 375,
+    "viewport": {
+      "height": 844,
+      "width": 390
+    },
+    "buttonVisibleAtCenter": true,
+    "countAfter": "3"
+  },
+  "countSequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "browserErrors": [],
+  "screenshots": [
+    "desktop-1440x1000.jpg",
+    "mobile-390x844-fullpage.jpg"
+  ]
+}

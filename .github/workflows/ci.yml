@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Syntax, lint and Chromium regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24.20.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.20.0"
+          cache: npm
+
+      - name: Configure project report directory
+        shell: bash
+        run: echo "LOCAL_WEB_CI_REPORT_DIR=$RUNNER_TEMP/codex-web-starter-e2e-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run syntax, lint and all 18 E2E tests
+        shell: bash
+        run: |
+          mkdir -p "$LOCAL_WEB_CI_REPORT_DIR"
+          npm run check 2>&1 | tee "$LOCAL_WEB_CI_REPORT_DIR/check.log"
+
+      - name: Verify available report files
+        id: reports
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          if [[ -d "$LOCAL_WEB_CI_REPORT_DIR" ]] && [[ -n "$(find "$LOCAL_WEB_CI_REPORT_DIR" -type f -print -quit)" ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            find "$LOCAL_WEB_CI_REPORT_DIR" -type f -printf '%P\n' | sort
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No project report files were produced; no artifact will be uploaded."
+          fi
+
+      - name: Upload available test evidence
+        if: ${{ always() && steps.reports.outputs.exists == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.LOCAL_WEB_CI_REPORT_DIR }}/
+          if-no-files-found: error
+          retention-days: 7
