@@ -8,7 +8,8 @@
     "check:syntax": "node --check server.cjs && node --check dist/app.js && node --check playwright.config.cjs && node --check tests/home.spec.cjs && node --check eslint.config.cjs && node --check scripts/validation-lock.cjs && node --check scripts/audit-web.cjs",
     "lint": "eslint . --max-warnings=0",
     "check": "npm run check:syntax && npm run lint && npm run test:e2e",
-    "audit:web": "node scripts/audit-web.cjs"
+    "audit:web": "node scripts/audit-web.cjs",
+    "check:deploy": "wrangler deploy --dry-run --config wrangler.jsonc --outdir .wrangler/deploy-dry-run"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -16,6 +17,7 @@
     "@playwright/test": "^1.64.1",
     "eslint": "10.12.0",
     "globals": "17.13.0",
-    "lighthouse": "13.5.0"
+    "lighthouse": "13.5.0",
+    "wrangler": "4.151.0"
   }
 }

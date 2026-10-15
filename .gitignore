@@ -1,5 +1,6 @@
 .local/
 node_modules/
+.wrangler/
 
 # Local credentials and private keys (never inspect or commit their contents).
 .env

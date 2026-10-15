@@ -6,7 +6,7 @@
 - `dist/index.html`、`dist/styles.css`、`dist/app.js` 分别负责结构、样式和交互；`server.cjs` 提供本地静态服务。
 - 在项目根目录运行 `npm.cmd start`（等同于 `node server.cjs`）。默认地址为 `http://127.0.0.1:4173/`；`PORT` 可覆盖端口，保持仅监听 `127.0.0.1`。
 - 前台服务用 `Ctrl+C` 停止；后台服务先核对本项目进程和监听端口，再停止对应 PID，不批量终止其他 Node.js 进程。
-- 页面与静态服务仍仅使用浏览器原生技术和 Node.js 内置模块，没有第三方运行时依赖。开发依赖包括 Playwright Test、axe、ESLint 和 Lighthouse，通过 `package.json`、`package-lock.json` 管理；使用 `npm.cmd ci` 重现锁定版本。已配置语法、lint、E2E 和网页审计，没有类型检查或构建流程，不添加虚假的 build 脚本。`dist/` 是源码，不忽略、不清理。`evidence/` 是既有人工验收记录，不能代替本次验证；`.local/` 保存已忽略的运行文件，`node_modules/` 不纳入版本控制。
+- 页面与静态服务仍仅使用浏览器原生技术和 Node.js 内置模块，没有第三方运行时依赖。开发依赖包括 Playwright Test、axe、ESLint、Lighthouse 和 Wrangler，通过 `package.json`、`package-lock.json` 管理；使用 `npm.cmd ci` 重现锁定版本。已配置语法、lint、E2E、网页审计及部署 dry-run，没有类型检查或构建流程，不添加虚假的 build 脚本。`dist/` 是源码，不忽略、不清理。`evidence/` 是既有人工验收记录，不能代替本次验证；`.local/` 保存已忽略的运行文件，`node_modules/`、`.wrangler/` 不纳入版本控制。
 
 ## 自动回归测试
 
@@ -35,10 +35,13 @@
 
 ## 开发与验收
 
-- GitHub 仓库为 `ChevalierzA/codex-web-starter`，必须保持 PRIVATE；默认分支沿用 `master`。没有网站部署配置，推送源码不等于网站部署。
-- `.github/workflows/ci.yml` 使用单个 `ubuntu-latest` job 和 Node.js 24.20.0；`npm ci` 后安装 Playwright Chromium（Linux 带 `--with-deps`），执行原有完整 `npm run check`。只有不在 CI 执行的本地 Lighthouse 浏览器发现逻辑依赖 Windows 路径；不为云端配置 Lighthouse 性能分数门槛。
-- CI 通过 `CI=true` 和 `LOCAL_WEB_CI_REPORT_DIR` 指向 runner 临时目录中的本项目专用目录；截图/trace/axe 仍在 `test-results/`，额外生成 `results.json` 与 `check.log`。本地默认临时输出行为不变。无论检查成败，先核对已有文件再上传该目录，保留 7 天，不上传整个临时目录或宣称空路径上传成功。
+- GitHub 仓库为 `ChevalierzA/codex-web-starter`，必须保持 PRIVATE；默认分支沿用 `master`。Cloudflare 部署配置已准备，但**尚未完成首次部署**，推送源码或 dry-run 通过不等于网站上线。
+- `.github/workflows/ci.yml` 的 `checks` job 使用 `ubuntu-latest` 和 Node.js 24.20.0；`npm ci` 后安装 Playwright Chromium（Linux 带 `--with-deps`），执行原有完整 `npm run check` 和 `npm run check:deploy`。保留全部 18 项测试、axe 和报告上传。只有不在 CI 执行的本地 Lighthouse 浏览器发现逻辑依赖 Windows 路径；不为云端配置 Lighthouse 性能分数门槛。
+- CI 通过 `CI=true` 和 `LOCAL_WEB_CI_REPORT_DIR` 指向 runner 临时目录中的本项目专用目录；截图/trace/axe 仍在 `test-results/`，额外生成 `results.json`、`check.log` 与 `deploy-dry-run.log`。本地默认临时输出行为不变。无论检查成败，先核对已有文件再上传该目录，保留 7 天，不上传整个临时目录或宣称空路径上传成功。
 - CI 限制 `contents: read`，checkout 使用 `persist-credentials: false`；官方 Actions 固定完整 SHA。默认分支 push、pull_request、workflow_dispatch 触发，同分支旧任务取消；不使用 skip、降低断言或 continue-on-error 掩盖失败。更改默认分支时同步工作流和 README。
+- Wrangler 精确固定为 `4.151.0`；`wrangler.jsonc` 只部署 `./dist` 中适合公开的静态文件，不添加 main、手写 Worker 脚本、生产 Node 服务或 SPA fallback。`server.cjs` 仍只用于本地。`npm.cmd run check:deploy` 执行 `wrangler deploy --dry-run --config wrangler.jsonc --outdir .wrangler/deploy-dry-run`；outdir 绝不能设为 `dist/`。Wrangler 在该目录生成内部 no-op Worker 中间产物，`.wrangler/` 从 Git 和 ESLint 排除，避免将生成代码误当项目源码检查；保持 `dist/` 和实际源码规则不变。本地变更后运行 `check`、`check:deploy` 和 `npm.cmd audit`，保护现有依赖版本、源码和测试断言。
+- 独立 `deploy` job 必须 `needs: checks`，仅在验收成功、`master` 的 push/workflow_dispatch、仓库 Variable `CLOUDFLARE_DEPLOY_ENABLED` 严格等于字符串 `true` 时运行。GitHub 表达式比较忽略大小写，所以验收 job 用 Bash 精确比较并输出 gate，部署同时检查该输出。本轮保持开关未设置，deploy 应为 skipped；不能用 always()、continue-on-error 或 Secrets 的值绕过 job 条件。
+- 后续部署仅在最后认证/发布步骤注入仓库 Secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；开关启用但凭据缺失应明确失败，不输出凭据。部署检出受检 SHA、使用 Node 24.20.0 和 `npm ci`，执行 `npx --no-install wrangler deploy --config wrangler.jsonc`，配置同站点互斥与 10 分钟超时。不依赖付费 Environment，不另接 Cloudflare Git 自动部署。本轮不登录、不创建 Token、不设置 Secrets、不启用开关、不执行真实发布。
 
 1. 优先沿用项目技术栈和包管理器，按实际功能需要添加依赖，避免无关迁移。Windows PowerShell 使用 `npm.cmd`、`npx.cmd`；引入依赖后维护对应清单和锁文件。
 2. 开发前明确页面目标、内容、关键交互和验收条件。复用现有设计；新设计先确定排版、颜色、间距和组件规则。按任务读取并使用适用的 Build Web Apps Skills：新建或重设计用 `frontend-app-builder`，页面测试与修复用 `frontend-testing-debugging`；其他技能仅在技术栈相关时使用。

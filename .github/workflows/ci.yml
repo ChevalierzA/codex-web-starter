@@ -19,6 +19,8 @@ jobs:
     name: Syntax, lint and Chromium regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      deploy_enabled: ${{ steps.deploy_gate.outputs.enabled }}
     env:
       CI: "true"
     steps:
@@ -49,6 +51,27 @@ jobs:
           mkdir -p "$LOCAL_WEB_CI_REPORT_DIR"
           npm run check 2>&1 | tee "$LOCAL_WEB_CI_REPORT_DIR/check.log"
 
+      - name: Validate static asset deployment (dry run)
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npm run check:deploy 2>&1 | tee "$LOCAL_WEB_CI_REPORT_DIR/deploy-dry-run.log"
+
+      - name: Evaluate exact deployment switch
+        id: deploy_gate
+        shell: bash
+        env:
+          CLOUDFLARE_DEPLOY_ENABLED: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED }}
+        run: |
+          # GitHub expressions ignore string case; Bash enforces the exact value.
+          if [[ "$CLOUDFLARE_DEPLOY_ENABLED" == "true" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare deployment switch: enabled"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare deployment switch: disabled"
+          fi
+
       - name: Verify available report files
         id: reports
         if: ${{ always() }}
@@ -70,3 +93,54 @@ jobs:
           path: ${{ env.LOCAL_WEB_CI_REPORT_DIR }}/
           if-no-files-found: error
           retention-days: 7
+
+  deploy:
+    name: Deploy static assets to Cloudflare
+    needs: checks
+    if: >-
+      ${{ needs.checks.result == 'success'
+          && github.ref == 'refs/heads/master'
+          && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+          && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
+          && needs.checks.outputs.deploy_enabled == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: cloudflare-${{ github.repository }}-codex-web-starter
+      cancel-in-progress: false
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js 24.20.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.20.0"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate credentials and deploy with pinned Wrangler
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          missing=0
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN"
+            missing=1
+          fi
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Missing repository secret CLOUDFLARE_ACCOUNT_ID"
+            missing=1
+          fi
+          if [[ "$missing" -ne 0 ]]; then
+            exit 1
+          fi
+          npx --no-install wrangler deploy --config wrangler.jsonc
